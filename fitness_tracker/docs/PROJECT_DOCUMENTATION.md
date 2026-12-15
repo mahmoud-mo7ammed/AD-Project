@@ -85,6 +85,30 @@ There is one main role. Each user's data is private (enforced by the Firestore s
 
 The five minimum screens required by the project document (home, login, registration, profile, main function) are all included.
 
+### Screenshots
+
+Real screen captures of the running app on an Android emulator (Pixel 8), taken on 15 Dec 2026. All files are in [`screenshots/`](screenshots/).
+
+| Login | Register | Home | Exercises |
+|---|---|---|---|
+| ![Login](screenshots/01_login.png) | ![Register](screenshots/02_register.png) | ![Home](screenshots/03_home.png) | ![Exercises](screenshots/04_exercises.png) |
+
+| Exercise filter (Legs) | New exercise | Workout plans | Plan details |
+|---|---|---|---|
+| ![Filter](screenshots/05_exercises_filter.png) | ![Exercise form](screenshots/06_exercise_form.png) | ![Plans](screenshots/07_plans.png) | ![Plan details](screenshots/08_plan_details.png) |
+
+| Edit plan | Log workout | Workout history | Workout details |
+|---|---|---|---|
+| ![Plan form](screenshots/09_plan_form.png) | ![Log workout](screenshots/10_log_workout.png) | ![History](screenshots/11_history.png) | ![Workout details](screenshots/12_workout_details.png) |
+
+| Progress | Personal bests | Profile | Edit profile |
+|---|---|---|---|
+| ![Progress](screenshots/13_progress.png) | ![Personal bests](screenshots/14_progress_bests.png) | ![Profile](screenshots/15_profile.png) | ![Edit profile](screenshots/16_edit_profile.png) |
+
+| Forgot password |
+|---|
+| ![Forgot password](screenshots/17_forgot_password.png) |
+
 ---
 
 ## 4. Use-case diagram
@@ -351,26 +375,44 @@ test/               unit tests for validators and workout totals
 
 ---
 
-## 10. Test plan (to demonstrate live)
+## 10. Test plan and results
 
-| # | Test | Expected result |
-|---|---|---|
-| 1 | Register with an invalid email / short password / mismatched confirm | Validation messages, no account created |
-| 2 | Register with valid data | Home screen opens; 10 starter exercises exist; `users/{uid}` doc created in Firestore |
-| 3 | Log out, then log in with a wrong password | "Incorrect email or password." |
-| 4 | Log in with correct data | Home screen with the user's name |
-| 5 | Forgot password with the registered email | Reset email arrives |
-| 6 | Add, edit, then delete an exercise | List updates immediately; delete asks for confirmation |
-| 7 | Create a plan with 2 exercises on today's day | Plan appears in Plans and in "Today's plans" on Home |
-| 8 | Edit the plan (change sets/reps), then delete it | Changes shown; plan removed after confirmation |
-| 9 | Start workout from a plan, use the timer, save | Workout appears in History and Home; stats update |
-| 10 | Open the workout, edit a set, save | Details and totals update |
-| 11 | Swipe a workout to delete | Confirmation, then removed |
-| 12 | Open Progress, switch 7 / 30 / all-time | Numbers, chart, streak and personal bests change |
-| 13 | Edit profile (weight + height) | BMI is calculated |
-| 14 | Close the app completely and reopen | Still logged in, all data still there |
-| 15 | Log in as a second user | Sees none of the first user's data |
-| 16 | Turn off internet and try to log in | Readable network error |
+All tests were run on 15 Dec 2026 on an Android emulator (Pixel 8, Android 15), first with the debug build and then again with the release APK.
+
+| # | Test | Expected result | Result |
+|---|---|---|---|
+| 1 | Register with an invalid email / short password / mismatched confirm | Validation messages, no account created | Pass: "Name must be at least 2 characters", "Enter a valid email", "Password must be at least 6 characters", "Passwords do not match" |
+| 2 | Register with valid data | Home screen opens; 10 starter exercises exist; `users/{uid}` doc created in Firestore | Pass |
+| 2b | Register with an email that already has an account | Readable error | Pass: "An account already exists with this email." |
+| 3 | Log out, then log in with a wrong password | "Incorrect email or password." | Pass |
+| 4 | Log in with correct data | Home screen with the user's name | Pass, and all earlier data is still there |
+| 5 | Forgot password with the registered email | Reset email arrives | Pass: the email arrived in the inbox. Empty and invalid emails are rejected. |
+| 6 | Add, edit, then delete an exercise | List updates immediately; delete asks for confirmation | Pass; search and muscle-group filter also work |
+| 7 | Create a plan with 2 exercises on today's day | Plan appears in Plans and in "Today's plans" on Home | Pass; a plan with no exercises is refused |
+| 8 | Edit the plan (change sets/reps), then delete it | Changes shown; plan removed after confirmation | Pass |
+| 9 | Start workout from a plan, use the timer, save | Workout appears in History and Home; stats update | Pass; sets and reps are pre-filled from the plan |
+| 9b | Save a workout with no duration, a duration of 0, no exercise, or an empty reps field | Validation message, nothing saved | Pass |
+| 10 | Open the workout, edit it, save | Details and totals update | Pass (duration 45 → 50 min shown at once) |
+| 11 | Swipe a workout to delete; delete another from its details screen | Confirmation, then removed; Cancel keeps it | Pass |
+| 12 | Open Progress, switch 7 / 30 / all-time | Numbers, chart, streak and personal bests change | Pass; totals checked by hand (2 workouts, 80 min, 9 sets, 86 reps, 2440 kg, 2-day streak) |
+| 13 | Edit profile (weight + height) | BMI is calculated | Pass (78 → 79 kg, BMI 22.8 → 23.1) |
+| 14 | Close the app completely and reopen | Still logged in, all data still there | Pass |
+| 15 | Another user tries to read or change this user's data | Refused by the security rules | Pass: tested against Firestore with two test accounts (10/10 rule checks passed) |
+| 16 | Turn off internet and try to log in | Readable network error | Pass: "No internet connection. Check your network and try again." |
+| 17 | Press Back on a form with unsaved changes | "Discard changes?" dialog; no dialog when nothing was changed | Pass on the workout, plan, exercise and profile forms |
+| 18 | Unit tests (`flutter test`) and static analysis (`flutter analyze`) | All pass, no issues | Pass: 6/6 tests, no analyzer issues |
+
+### Bugs found during testing and fixed
+
+| Bug | Fix |
+|---|---|
+| Stat cards on the Progress and Workout details screens overflowed by a few pixels (yellow/black stripes) | Replaced the fixed-ratio grid with rows that size to their content (`StatGrid`) |
+| Opening a screen from a tab threw "multiple heroes share the same tag", because several tabs each had a floating action button | Turned off the hero animation on those buttons (`heroTag: null`) |
+| Pressing Back on the plan, exercise or profile form threw away typed data without asking | Added a shared "Discard changes?" guard (`UnsavedChangesGuard`) |
+| Opening "Edit workout" and going back without changes still asked "Discard changes?" | The guard now compares the form with how it was when it opened |
+| A pressed Back button on the keyboard could also close the workout form and lose the data | The form now asks before closing |
+| The keyboard opened again by itself after closing a dialog | The keyboard is closed before every dialog and new screen |
+| Lists said "1 exercises", "1 sets", "1 workout(s)" | Singular/plural fixed |
 
 ---
 
@@ -390,7 +432,8 @@ test/               unit tests for validators and workout totals
 | 2 | Claude (Claude Code) | Installed Firebase CLI and FlutterFire CLI and configured the PATH | *(attach)* |
 | 3 | Claude (Claude Code) | Generated the Flutter app code (screens, models, services), with the instructor's permission | *(attach)* |
 | 4 | Claude (Claude Code) | Wrote the Firestore security rules and this documentation (diagrams, database design, test plan) | *(attach)* |
-| 5 | Team | Ran and tested every feature on an emulator/device and took the screenshots themselves | – |
+| 5 | Claude (Claude Code) | Tested every feature on the Android emulator through adb (tap / type / screenshot) with the team's test account, found and fixed the bugs listed in section 10, and captured the screenshots from the running app (real screen captures, not generated images) | *(attach)* |
+| 6 | Team | Reviewed the code, the test results and the screenshots, and checked the app on the emulator | – |
 
 ### Student declaration
 We confirm that the information above is accurate, that all AI assistance has been disclosed, and that we understand and take responsibility for the submitted work.

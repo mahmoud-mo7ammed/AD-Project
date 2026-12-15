@@ -123,6 +123,9 @@ users/{uid}/workouts/...   ← سجل التمارين (الهيستوري)
   - `ErrorView`: لما الـ stream يفشل.
   - `confirmDelete`: dialog تأكيد قبل أي مسح.
   - `showMessage`: SnackBar.
+  - `StatCard` و `StatGrid`: كروت الأرقام. `StatGrid` بيرصّها 2 جنب بعض، وكل صف طوله على قد المحتوى، فمفيش overflow مهما كان حجم الخط.
+  - `UnsavedChangesGuard`: بيلف أي شاشة فيها form، وجواه `PopScope(canPop: false)`. لما المستخدم يدوس Back بيشوف الأول: لو في تغيير (عن طريق مقارنة `_snapshot()` بالقيمة اللي اتاخدت في `initState`) يطلعله dialog "Discard changes?"، ولو مفيش تغيير يرجع على طول. الحفظ نفسه بيقفل الشاشة بـ `Navigator.pop` عادي، و `PopScope` مابيمنعوش.
+  - `dismissKeyboard()`: بيقفل الكيبورد قبل أي dialog أو شاشة جديدة، عشان Flutter مايرجعش الـ focus للـ text field والكيبورد يفتح تاني لوحده.
 - في كل شاشة فيها حفظ: `try { await ... } catch (e) { showMessage(friendlyError(e)) } finally { loading = false }`.
 - `if (!mounted) return;`: عشان منستخدمش `context` بعد ما الشاشة تتقفل.
 

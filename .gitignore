@@ -1,2 +1,5 @@
 ﻿# Course material kept locally, not in the repo
 Data/
+
+# Built app: share it directly or as a GitHub Release, not in git
+*.apk
