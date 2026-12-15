@@ -4,6 +4,7 @@
 **Team:** Mahmoud Mohamed Hamdy (224101560), Youssef Mahmoud Salah (224101567)
 **Technology:** Flutter, Dart, Android Studio, Firebase Authentication, Cloud Firestore
 **Source control:** Git and GitHub
+**Submission date:** 16 December 2026
 
 ---
 
@@ -105,52 +106,17 @@ Real screen captures of the running app on an Android emulator (Pixel 8), taken 
 |---|---|---|---|
 | ![Progress](screenshots/13_progress.png) | ![Personal bests](screenshots/14_progress_bests.png) | ![Profile](screenshots/15_profile.png) | ![Edit profile](screenshots/16_edit_profile.png) |
 
-| Forgot password |
-|---|
-| ![Forgot password](screenshots/17_forgot_password.png) |
+| Forgot password | Workout deleted while open | Plan deleted while open |
+|---|---|---|
+| ![Forgot password](screenshots/17_forgot_password.png) | ![Workout not found](screenshots/18_workout_not_found.png) | ![Plan not found](screenshots/19_plan_not_found.png) |
 
 ---
 
 ## 4. Use-case diagram
 
-```mermaid
-flowchart LR
-    Guest["👤 Guest"]
-    User["👤 Registered User"]
+![Use-case diagram](diagrams/use_case.png)
 
-    subgraph System["Fitness Tracker App"]
-        UC1(["Register"])
-        UC2(["Log in"])
-        UC3(["Reset password"])
-        UC4(["Log out"])
-        UC5(["View / edit profile"])
-        UC6(["Manage exercises<br/>(add, view, edit, delete)"])
-        UC7(["Manage workout plans<br/>(create, view, edit, delete)"])
-        UC8(["Log a workout<br/>(sets, reps, weight, duration)"])
-        UC9(["Start workout from plan"])
-        UC10(["View workout history"])
-        UC11(["Edit / delete a workout"])
-        UC12(["View progress summaries"])
-        UC13(["Search / filter exercises"])
-    end
-
-    Guest --- UC1
-    Guest --- UC2
-    Guest --- UC3
-
-    User --- UC4
-    User --- UC5
-    User --- UC6
-    User --- UC7
-    User --- UC8
-    User --- UC10
-    User --- UC12
-
-    UC9 -. "«extend»" .-> UC8
-    UC11 -. "«extend»" .-> UC10
-    UC13 -. "«extend»" .-> UC6
-    UC8 -. "«include»<br/>choose exercise" .-> UC6
-```
+Source: [`diagrams/use_case.mmd`](diagrams/use_case.mmd) (Mermaid, the same diagram as text).
 
 **Notes**
 - A Guest becomes a Registered User after a successful login or registration.
@@ -161,49 +127,9 @@ flowchart LR
 
 ## 5. Navigation diagram
 
-```mermaid
-flowchart TD
-    Start([App start]) --> Gate{AuthGate:<br/>logged in?}
-    Gate -- No --> Login[Login]
-    Gate -- Yes --> Shell
+![Navigation diagram](diagrams/navigation.png)
 
-    Login -- "Register" --> Register[Register]
-    Login -- "Forgot password?" --> Forgot[Forgot password]
-    Register -- "Back to login" --> Login
-    Forgot -- "Back to login" --> Login
-    Login -- "login success" --> Shell
-    Register -- "register success" --> Shell
-
-    subgraph Shell["Bottom navigation bar"]
-        Home[Home]
-        Exercises[Exercises]
-        Plans[Workout Plans]
-        History[Workout History]
-        Progress[Progress]
-    end
-
-    Home -- "profile icon" --> Profile[Profile]
-    Profile -- "Edit profile" --> EditProfile[Edit profile]
-    Profile -- "Log out" --> Login
-
-    Home -- "Log workout" --> Log[Log workout]
-    Home -- "today's plan / Start" --> PlanDetails
-    Home -- "recent workout" --> WorkoutDetails
-
-    Exercises -- "+ / tap item" --> ExerciseForm[Exercise form]
-
-    Plans -- "+" --> PlanForm[Plan form]
-    Plans -- "tap plan" --> PlanDetails[Plan details]
-    PlanDetails -- "Edit" --> PlanForm
-    PlanDetails -- "Start workout" --> Log
-
-    History -- "+" --> Log
-    History -- "tap workout" --> WorkoutDetails[Workout details]
-    WorkoutDetails -- "Edit" --> Log
-
-    PlanForm -. "Add exercise" .-> Picker[[Exercise picker sheet]]
-    Log -. "Add exercise" .-> Picker
-```
+Source: [`diagrams/navigation.mmd`](diagrams/navigation.mmd) (Mermaid, the same diagram as text).
 
 ---
 
@@ -401,6 +327,9 @@ All tests were run on 15 Dec 2026 on an Android emulator (Pixel 8, Android 15), 
 | 16 | Turn off internet and try to log in | Readable network error | Pass: "No internet connection. Check your network and try again." |
 | 17 | Press Back on a form with unsaved changes | "Discard changes?" dialog; no dialog when nothing was changed | Pass on the workout, plan, exercise and profile forms |
 | 18 | Unit tests (`flutter test`) and static analysis (`flutter analyze`) | All pass, no issues | Pass: 6/6 tests, no analyzer issues |
+| 19 | A workout or plan is deleted (from another device) while its details screen is open | "Workout not found" / "Plan not found" screen, no crash | Pass: the record was deleted through the Firestore REST API while the screen was open; the screen switched at once (screenshots 18 and 19) |
+| 20 | Install the release APK and repeat a read, a create and a delete | Same behaviour as the debug build | Pass |
+| 21 | Open the project in Android Studio | Recognised as a Flutter project, Flutter SDK and emulator detected | Pass: Android Studio 2026.1 with the Flutter and Dart plugins, Flutter SDK found, Dart 3.13.4 analysis running, emulator listed |
 
 ### Bugs found during testing and fixed
 
@@ -428,12 +357,13 @@ All tests were run on 15 Dec 2026 on an Android emulator (Pixel 8, Android 15), 
 ### Detailed record of AI assistance
 | No. | LLM / AI tool | How was it used? | Relevant chat history |
 |---|---|---|---|
-| 1 | Claude (Claude Code) | Read the project requirements and P14 catalog entry and summarized them | *(attach transcript / link)* |
-| 2 | Claude (Claude Code) | Installed Firebase CLI and FlutterFire CLI and configured the PATH | *(attach)* |
-| 3 | Claude (Claude Code) | Generated the Flutter app code (screens, models, services), with the instructor's permission | *(attach)* |
-| 4 | Claude (Claude Code) | Wrote the Firestore security rules and this documentation (diagrams, database design, test plan) | *(attach)* |
-| 5 | Claude (Claude Code) | Tested every feature on the Android emulator through adb (tap / type / screenshot) with the team's test account, found and fixed the bugs listed in section 10, and captured the screenshots from the running app (real screen captures, not generated images) | *(attach)* |
-| 6 | Team | Reviewed the code, the test results and the screenshots, and checked the app on the emulator | – |
+| 1 | Claude (Claude Code) | Read the project requirements and P14 catalog entry and summarized them | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
+| 2 | Claude (Claude Code) | Installed Firebase CLI and FlutterFire CLI, configured the PATH, created and connected the Firebase project | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
+| 3 | Claude (Claude Code) | Generated the Flutter app code (screens, models, services), with the instructor's permission | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
+| 4 | Claude (Claude Code) | Wrote the Firestore security rules and this documentation (requirements, database design, test plan), and drew the use-case and navigation diagrams | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
+| 5 | Claude (Claude Code) | Tested every feature on the Android emulator through adb (tap / type / screenshot) with the team's test account, found and fixed the bugs listed in section 10, and captured the screenshots from the running app (real screen captures, not generated images) | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
+| 6 | Claude (Claude Code) | Recorded the demo videos by driving the app on the emulator (real screen recordings), built the release APK, set up Android Studio with the Flutter plugin, and produced this report as Word/PDF | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
+| 7 | Team | Reviewed the code, the test results, the screenshots and the videos, and checked the app on the emulator | – |
 
 ### Student declaration
 We confirm that the information above is accurate, that all AI assistance has been disclosed, and that we understand and take responsibility for the submitted work.
@@ -442,3 +372,27 @@ We confirm that the information above is accurate, that all AI assistance has be
 |---|---|---|---|
 | Mahmoud Mohamed Hamdy | 224101560 | | |
 | Youssef Mahmoud Salah | 224101567 | | |
+
+---
+
+## 12. Deliverables checklist
+
+How each deliverable in section 7 of the project document is covered.
+
+| # | Deliverable | Where |
+|---|---|---|
+| 1 | Project description, target users, functional requirements | Sections 1 and 2 of this report |
+| 2 | Use-case diagram and navigation diagram | Sections 4 and 5; images in `docs/diagrams/` |
+| 3 | Screenshots of the implemented screens | Section 3; 19 screenshots in `docs/screenshots/` |
+| 4 | Flutter/Dart source code and Firebase configuration | The `fitness_tracker/` folder in the repository. `lib/firebase_options.dart` and `android/app/google-services.json` are included so the app runs: they hold the public Firebase app identifiers, which are not secrets (access is protected by the security rules). No passwords or private keys are in the repository. |
+| 5 | Firestore collection/document structure | Section 6 and `firestore.rules` |
+| 6 | Working authentication and CRUD demonstrations | Live demo (test plan in section 10) and four screen recordings of the real app: `1_auth_demo.mp4` (validation, wrong password, login, logout), `2_exercise_crud_demo.mp4` (create, search, update, delete an exercise), `3_plan_and_workout_create_demo.mp4` (create and edit a plan, start and save a workout from it), `4_workout_edit_delete_demo.mp4` (edit and delete a workout, delete a plan, progress) |
+| 7 | APK or run on an emulator/device | `FitnessTracker-P14.apk` (release build), and a run from Android Studio on the emulator |
+| 8 | Final report and live presentation | This report (also as Word and PDF); the live demo follows section 10 |
+| – | AI-use declaration and chat history | Section 11 and [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
+
+### How to run the project
+1. Open the `fitness_tracker` folder in Android Studio (with the Flutter and Dart plugins).
+2. Start an Android emulator (or connect a phone with USB debugging).
+3. Run `flutter pub get`, then press **Run** (or `flutter run`).
+4. Or install `FitnessTracker-P14.apk` directly on an Android device.

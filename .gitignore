@@ -3,3 +3,6 @@ Data/
 
 # Built app: share it directly or as a GitHub Release, not in git
 *.apk
+
+# Demo recordings are large: share them directly
+demo_videos/
