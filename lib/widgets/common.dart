@@ -140,12 +140,44 @@ class StatCard extends StatelessWidget {
   }
 }
 
+/// Closes the keyboard. Call it before opening a dialog, sheet or screen,
+/// otherwise Flutter gives focus back to the text field on return and the
+/// keyboard pops up again by itself.
+void dismissKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
+/// Asks before leaving a form with unsaved data. Returns true to leave.
+Future<bool> confirmDiscard(BuildContext context) async {
+  dismissKeyboard();
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Discard changes?'),
+      content: const Text('What you entered on this screen will be lost.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Keep editing'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Discard'),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
+}
+
 /// Asks the user to confirm a destructive action. Returns true on confirm.
 Future<bool> confirmDelete(
   BuildContext context, {
   required String title,
   required String message,
 }) async {
+  dismissKeyboard();
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(

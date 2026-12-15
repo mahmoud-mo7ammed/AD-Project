@@ -52,6 +52,7 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
 
   /// Small dialog to change the target sets and reps of one plan exercise.
   Future<void> _editTargets(int index) async {
+    dismissKeyboard();
     final item = _exercises[index];
     final setsController = TextEditingController(text: '${item.targetSets}');
     final repsController = TextEditingController(text: '${item.targetReps}');
@@ -62,6 +63,7 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
         title: Text(item.exerciseName),
         content: Form(
           key: dialogKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Row(
             children: [
               Expanded(
@@ -151,6 +153,7 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
       body: SafeArea(
         child: Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [

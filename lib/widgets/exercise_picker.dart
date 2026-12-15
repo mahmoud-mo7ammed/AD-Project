@@ -7,6 +7,7 @@ import 'common.dart';
 
 /// Opens a bottom sheet listing the user's exercises and returns the one tapped.
 Future<Exercise?> pickExercise(BuildContext context, FirestoreService db) {
+  dismissKeyboard();
   return showModalBottomSheet<Exercise>(
     context: context,
     isScrollControlled: true,

@@ -22,6 +22,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
   String? _group; // null = all groups
 
   void _openForm([Exercise? exercise]) {
+    dismissKeyboard();
     Navigator.push(
       context,
       MaterialPageRoute(

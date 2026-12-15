@@ -139,7 +139,24 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
     return '$m:$s';
   }
 
+  /// True when nothing has been entered yet, so leaving loses nothing.
+  bool get _isPristine =>
+      !_isEditing &&
+      _blocks.isEmpty &&
+      _durationController.text.trim().isEmpty &&
+      _notesController.text.trim().isEmpty;
+
+  /// Called when the user presses back. Asks first if data would be lost.
+  Future<void> _onBack(bool didPop, Object? result) async {
+    if (didPop) return; // Already closed (for example after saving).
+    if (_isPristine || await confirmDiscard(context)) {
+      _timer?.cancel();
+      if (mounted) Navigator.pop(context);
+    }
+  }
+
   Future<void> _pickDate() async {
+    dismissKeyboard();
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
@@ -244,11 +261,22 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // PopScope stops the back button / gesture from closing the screen
+    // directly, so _onBack can ask before throwing away the entered data.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: _onBack,
+      child: _buildScaffold(theme),
+    );
+  }
+
+  Widget _buildScaffold(ThemeData theme) {
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit workout' : 'Log workout')),
       body: SafeArea(
         child: Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
