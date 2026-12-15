@@ -1,0 +1,60 @@
+5 pages
+1 page -> Text & Button
+2 page -> Text & Button
+
+Registration page -> 2 TextField & 2 Buttons (Register) & (Go to login)
+Login page -> 2 TextField & 2 buttons (Login) & (Go to Register)
+Homepage -> 1 Text & 1 Button (Logout)
+
+
+
+Firebase Setup
+
+
+
+install git
+https://nodejs.org/en
+
+	Get Node.js
+	windows installer
+		Enable PATH automatically ()
+		default options ()
+		Install all necessary tools (x)
+	Powershell
+		node --version
+		npm --version
+
+Powershell 
+	npm install -g firebase-tools
+	firebase --version 
+	firebase login
+	firebase projects:list
+
+
+Powershell -> Root of android studio project
+or
+Android Studio:
+	terminal
+	dart pub global activate flutterfire_cli
+	flutterfire --version
+	flutterfire --configure
+	C:\Users\PC\AppData\Local\Pub\Cache\bin
+
+Android Studio terminal:
+	flutter pub add firebase_core
+	flutter pub add firebase_auth
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
