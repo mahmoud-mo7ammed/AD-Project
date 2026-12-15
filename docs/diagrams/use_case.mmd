@@ -1,0 +1,36 @@
+flowchart LR
+    Guest["👤 Guest"]
+    User["👤 Registered User"]
+
+    subgraph System["Fitness Tracker App"]
+        UC1(["Register"])
+        UC2(["Log in"])
+        UC3(["Reset password"])
+        UC4(["Log out"])
+        UC5(["View / edit profile"])
+        UC6(["Manage exercises<br/>(add, view, edit, delete)"])
+        UC7(["Manage workout plans<br/>(create, view, edit, delete)"])
+        UC8(["Log a workout<br/>(sets, reps, weight, duration)"])
+        UC9(["Start workout from plan"])
+        UC10(["View workout history"])
+        UC11(["Edit / delete a workout"])
+        UC12(["View progress summaries"])
+        UC13(["Search / filter exercises"])
+    end
+
+    Guest --- UC1
+    Guest --- UC2
+    Guest --- UC3
+
+    User --- UC4
+    User --- UC5
+    User --- UC6
+    User --- UC7
+    User --- UC8
+    User --- UC10
+    User --- UC12
+
+    UC9 -. "«extend»" .-> UC8
+    UC11 -. "«extend»" .-> UC10
+    UC13 -. "«extend»" .-> UC6
+    UC8 -. "«include»<br/>choose exercise" .-> UC6
