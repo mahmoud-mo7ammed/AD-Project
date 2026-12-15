@@ -886,5 +886,64 @@ I'm checking the report pages after fixing the image layout.
 
 The report looks right now: every caption sits under its image, the tables are correct, and the proportions are fixed. Next I'll re-export the chat history so it covers this last part, then commit.
 
+The password doesn't appear anywhere in the history. Now committing:
+
+خلصت كل الحاجات الناقصة، واتعملت ٣ commits من غير اسم Claude خالص. ماعملتش push، والـ branch سابق origin بـ ٣ commits.
+
+**الحاجات الناقصة اللي اتعملت:**
+- **شاشات "not found":** جربتها على الإيموليتر. فتحت تمرين وخطة، ومسحتهم من Firestore وهما مفتوحين، فظهرت "Workout not found" و"Plan not found" من غير crash. عملت لهم screenshots رقم 18 و19.
+- **الـ diagrams:** رسمت الـ Use-case والـ Navigation كصور PNG بدل كود Mermaid، وحطيتهم في الملف.
+- **التقرير النهائي:** بقى Word وPDF (23 صفحة)، وراجعت كل صفحاته بعيني:
+  - صفحة غلاف عليها أسماءكم وأرقامكم وتاريخ التسليم.
+  - الصور بنسبها الصح، وكل صورة اسمها تحتها.
+- **سجل الشات مع الـ AI:** اتصدّر في `AI_CHAT_HISTORY.md` ومربوط من جدول الـ AI declaration. الباسورد متشال منه، وفتشت ولقيته مش موجود ولا مرة.
+- **الـ documentation:** زودت قسم بالـ deliverables كلها وكل واحد موجود فين، وقسم "How to run".
+- **الـ release APK:** جربت عليه القراءة والإضافة والحذف وكله شغال.
+- **Android Studio:** اتسطب وعليه الـ Flutter plugin، وهو مفتوح على المشروع دلوقتي.
+- كل التستات التانية عدت قبل كده: الـ CRUD كله، الـ auth، الـ validation، الأوفلاين، الـ persistence، و`flutter analyze` و`flutter test`.
+
+**الملفات فين:**
+
+| الحاجة | المكان |
+|---|---|
+| التقرير | [P14_Fitness_Tracker_Report.pdf](fitness_tracker/docs/report/P14_Fitness_Tracker_Report.pdf) و`.docx` في نفس الفولدر |
+| الـ APK | `AD-Project\FitnessTracker-P14.apk` (برة git) |
+| ٤ فيديوهات demo | `AD-Project\demo_videos\` (برة git عشان حجمها كبير، ابعتوها للدكتور مباشرة) |
+
+**الحاجات اللي محتاجاكم أنتم، لأني مقدرش أعملها:**
+1. **Sync Changes** في VS Code عشان الـ ٣ commits يترفعوا على GitHub.
+2. بعد ما تخلص اللعب، افتح Android Studio ودوس ▶ Run مرة عشان تتأكد بنفسك.
+3. **الـ Student declaration في التقرير:** اكتبوا التوقيع والتاريخ.
+4. راجعوا سطر 7 (Team) في جدول الـ AI، واكتبوا فيه اللي عملتوه بنفسكم بجد.
+5. **موضوع الـ AI:** ملف المتطلبات (PDF) بيقول إن ممنوع الـ AI يعمل المشروع كله. التقرير مكتوب فيه بصراحة إن Claude هو اللي كتب الكود. عشان كده خدوا إذن الدكتور **مكتوب**، رسالة أو إيميل، وخلوه معاكم.
+6. ذاكروا الكود قبل الـ live demo، لأن الدكتور هيسألكم فيه. ملف [CODE_GUIDE_AR.md](fitness_tracker/docs/CODE_GUIDE_AR.md) بيشرحه بالعربي.
+
+---
+
+### Team  <sub>2026-12-15 15:58 UTC</sub>
+
+الـ Student declaration في التقرير: اكتبوا التوقيع والتاريخ.
+راجعوا سطر 7 (Team) في جدول الـ AI، واكتبوا فيه اللي عملتوه بنفسكم بجد.
+
+انت اكتب التوقيع هو الاسم ليا و ليوسف والتاريخ انهارده و اكتب اننا عملنا مع كلود
+
+واعمل ملف pdf عربي و اكيد مش هيترفع المهم الملف العربي ده يكون في شرح للبروجيكت و الكود كامل عشان نذاكر مو قبل المناقشه
+
+---
+
+### Claude  <sub>2026-12-15 15:58 UTC</sub>
+
+First I'll fill in the declaration and row 7:
+
+Now the Arabic study file. I'll start by reading the existing code guide and all the code so the explanation is accurate:
+
+The existing guide is a good base, but it's short. To write a complete explanation file by file, I'll read all the code:
+
+Now the guide content itself. Each section shows the code from the project with the explanation under it:
+
+Every pattern matched. Let me check that each code excerpt starts and ends in the right place:
+
+All the excerpts are in the right place. One small improvement: I'll remove the extra indentation from excerpts that start mid-file, then convert to PDF:
+
 ---
 

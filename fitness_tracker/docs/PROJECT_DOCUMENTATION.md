@@ -363,15 +363,15 @@ All tests were run on 15 Dec 2026 on an Android emulator (Pixel 8, Android 15), 
 | 4 | Claude (Claude Code) | Wrote the Firestore security rules and this documentation (requirements, database design, test plan), and drew the use-case and navigation diagrams | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
 | 5 | Claude (Claude Code) | Tested every feature on the Android emulator through adb (tap / type / screenshot) with the team's test account, found and fixed the bugs listed in section 10, and captured the screenshots from the running app (real screen captures, not generated images) | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
 | 6 | Claude (Claude Code) | Recorded the demo videos by driving the app on the emulator (real screen recordings), built the release APK, set up Android Studio with the Flutter plugin, and produced this report as Word/PDF | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
-| 7 | Team | Reviewed the code, the test results, the screenshots and the videos, and checked the app on the emulator | – |
+| 7 | Team (Mahmoud & Youssef) together with Claude | We worked on the project together with Claude: we chose the project (P14), set up the Firebase project and the test account, followed each step, reviewed the code, the test results, the screenshots and the videos, and checked the app on the emulator | [AI_CHAT_HISTORY.md](AI_CHAT_HISTORY.md) |
 
 ### Student declaration
 We confirm that the information above is accurate, that all AI assistance has been disclosed, and that we understand and take responsibility for the submitted work.
 
 | Student name | Student ID | Signature | Date |
 |---|---|---|---|
-| Mahmoud Mohamed Hamdy | 224101560 | | |
-| Youssef Mahmoud Salah | 224101567 | | |
+| Mahmoud Mohamed Hamdy | 224101560 | Mahmoud Mohamed Hamdy | 15 December 2026 |
+| Youssef Mahmoud Salah | 224101567 | Youssef Mahmoud Salah | 15 December 2026 |
 
 ---
 
