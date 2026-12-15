@@ -1,0 +1,41 @@
+flowchart TD
+    Start([App start]) --> Gate{AuthGate:<br/>logged in?}
+    Gate -- No --> Login[Login]
+    Gate -- Yes --> Shell
+
+    Login -- "Register" --> Register[Register]
+    Login -- "Forgot password?" --> Forgot[Forgot password]
+    Register -- "Back to login" --> Login
+    Forgot -- "Back to login" --> Login
+    Login -- "login success" --> Shell
+    Register -- "register success" --> Shell
+
+    subgraph Shell["Bottom navigation bar"]
+        Home[Home]
+        Exercises[Exercises]
+        Plans[Workout Plans]
+        History[Workout History]
+        Progress[Progress]
+    end
+
+    Home -- "profile icon" --> Profile[Profile]
+    Profile -- "Edit profile" --> EditProfile[Edit profile]
+    Profile -- "Log out" --> Login
+
+    Home -- "Log workout" --> Log[Log workout]
+    Home -- "today's plan / Start" --> PlanDetails
+    Home -- "recent workout" --> WorkoutDetails
+
+    Exercises -- "+ / tap item" --> ExerciseForm[Exercise form]
+
+    Plans -- "+" --> PlanForm[Plan form]
+    Plans -- "tap plan" --> PlanDetails[Plan details]
+    PlanDetails -- "Edit" --> PlanForm
+    PlanDetails -- "Start workout" --> Log
+
+    History -- "+" --> Log
+    History -- "tap workout" --> WorkoutDetails[Workout details]
+    WorkoutDetails -- "Edit" --> Log
+
+    PlanForm -. "Add exercise" .-> Picker[[Exercise picker sheet]]
+    Log -. "Add exercise" .-> Picker
