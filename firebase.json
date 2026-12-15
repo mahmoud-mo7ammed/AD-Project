@@ -1,5 +1,30 @@
 {
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "fitness-tracker-p14-8756",
+          "appId": "1:1003319779881:android:fcc25790e1d099726bf238",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "fitness-tracker-p14-8756",
+          "configurations": {
+            "android": "1:1003319779881:android:fcc25790e1d099726bf238",
+            "web": "1:1003319779881:web:9120edeb171613b46bf238"
+          }
+        }
+      }
+    }
   }
 }
