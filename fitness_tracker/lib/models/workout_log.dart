@@ -8,9 +8,9 @@ class SetEntry {
   const SetEntry({required this.reps, this.weightKg = 0});
 
   factory SetEntry.fromMap(Map<String, dynamic> map) => SetEntry(
-        reps: (map['reps'] as num?)?.toInt() ?? 0,
-        weightKg: (map['weightKg'] as num?)?.toDouble() ?? 0,
-      );
+    reps: (map['reps'] as num?)?.toInt() ?? 0,
+    weightKg: (map['weightKg'] as num?)?.toDouble() ?? 0,
+  );
 
   Map<String, dynamic> toMap() => {'reps': reps, 'weightKg': weightKg};
 }
@@ -28,21 +28,22 @@ class LoggedExercise {
   });
 
   factory LoggedExercise.fromMap(Map<String, dynamic> map) => LoggedExercise(
-        exerciseId: map['exerciseId'] as String? ?? '',
-        exerciseName: map['exerciseName'] as String? ?? '',
-        sets: (map['sets'] as List<dynamic>? ?? [])
-            .map((s) => SetEntry.fromMap(Map<String, dynamic>.from(s as Map)))
-            .toList(),
-      );
+    exerciseId: map['exerciseId'] as String? ?? '',
+    exerciseName: map['exerciseName'] as String? ?? '',
+    sets: (map['sets'] as List<dynamic>? ?? [])
+        .map((s) => SetEntry.fromMap(Map<String, dynamic>.from(s as Map)))
+        .toList(),
+  );
 
   Map<String, dynamic> toMap() => {
-        'exerciseId': exerciseId,
-        'exerciseName': exerciseName,
-        'sets': sets.map((s) => s.toMap()).toList(),
-      };
+    'exerciseId': exerciseId,
+    'exerciseName': exerciseName,
+    'sets': sets.map((s) => s.toMap()).toList(),
+  };
 
   int get totalReps => sets.fold(0, (total, s) => total + s.reps);
-  double get volume => sets.fold(0.0, (total, s) => total + s.reps * s.weightKg);
+  double get volume =>
+      sets.fold(0.0, (total, s) => total + s.reps * s.weightKg);
   double get bestWeight =>
       sets.fold(0.0, (best, s) => s.weightKg > best ? s.weightKg : best);
 }
@@ -78,24 +79,25 @@ class WorkoutLog {
       durationMinutes: (data['durationMinutes'] as num?)?.toInt() ?? 0,
       notes: data['notes'] as String? ?? '',
       entries: (data['entries'] as List<dynamic>? ?? [])
-          .map((e) =>
-              LoggedExercise.fromMap(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) => LoggedExercise.fromMap(Map<String, dynamic>.from(e as Map)),
+          )
           .toList(),
     );
   }
 
   /// Totals are stored too, so lists and summaries can read them directly.
   Map<String, dynamic> toMap() => {
-        'planId': planId,
-        'title': title,
-        'date': Timestamp.fromDate(date),
-        'durationMinutes': durationMinutes,
-        'notes': notes,
-        'entries': entries.map((e) => e.toMap()).toList(),
-        'totalSets': totalSets,
-        'totalReps': totalReps,
-        'totalVolume': totalVolume,
-      };
+    'planId': planId,
+    'title': title,
+    'date': Timestamp.fromDate(date),
+    'durationMinutes': durationMinutes,
+    'notes': notes,
+    'entries': entries.map((e) => e.toMap()).toList(),
+    'totalSets': totalSets,
+    'totalReps': totalReps,
+    'totalVolume': totalVolume,
+  };
 
   int get totalSets => entries.fold(0, (total, e) => total + e.sets.length);
   int get totalReps => entries.fold(0, (total, e) => total + e.totalReps);

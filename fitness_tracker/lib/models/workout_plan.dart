@@ -15,25 +15,25 @@ class PlanExercise {
   });
 
   factory PlanExercise.fromMap(Map<String, dynamic> map) => PlanExercise(
-        exerciseId: map['exerciseId'] as String? ?? '',
-        exerciseName: map['exerciseName'] as String? ?? '',
-        targetSets: (map['targetSets'] as num?)?.toInt() ?? 3,
-        targetReps: (map['targetReps'] as num?)?.toInt() ?? 10,
-      );
+    exerciseId: map['exerciseId'] as String? ?? '',
+    exerciseName: map['exerciseName'] as String? ?? '',
+    targetSets: (map['targetSets'] as num?)?.toInt() ?? 3,
+    targetReps: (map['targetReps'] as num?)?.toInt() ?? 10,
+  );
 
   Map<String, dynamic> toMap() => {
-        'exerciseId': exerciseId,
-        'exerciseName': exerciseName,
-        'targetSets': targetSets,
-        'targetReps': targetReps,
-      };
+    'exerciseId': exerciseId,
+    'exerciseName': exerciseName,
+    'targetSets': targetSets,
+    'targetReps': targetReps,
+  };
 
   PlanExercise copyWith({int? targetSets, int? targetReps}) => PlanExercise(
-        exerciseId: exerciseId,
-        exerciseName: exerciseName,
-        targetSets: targetSets ?? this.targetSets,
-        targetReps: targetReps ?? this.targetReps,
-      );
+    exerciseId: exerciseId,
+    exerciseName: exerciseName,
+    targetSets: targetSets ?? this.targetSets,
+    targetReps: targetReps ?? this.targetReps,
+  );
 }
 
 /// A workout plan: `users/{uid}/plans/{id}`.
@@ -75,9 +75,9 @@ class WorkoutPlan {
   }
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'description': description,
-        'days': days,
-        'exercises': exercises.map((e) => e.toMap()).toList(),
-      };
+    'name': name,
+    'description': description,
+    'days': days,
+    'exercises': exercises.map((e) => e.toMap()).toList(),
+  };
 }

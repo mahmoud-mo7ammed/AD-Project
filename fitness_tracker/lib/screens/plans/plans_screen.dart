@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/workout_plan.dart';
 import '../../services/firestore_service.dart';
 import '../../utils/error_messages.dart';
+import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
 import 'plan_details_screen.dart';
 import 'plan_form_screen.dart';
@@ -33,6 +34,9 @@ class _PlansScreenState extends State<PlansScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Workout Plans')),
       floatingActionButton: FloatingActionButton(
+        // No hero animation: several tabs each have a button, and a shared
+        // default tag makes Flutter throw when a new screen opens.
+        heroTag: null,
         tooltip: 'New plan',
         onPressed: _create,
         child: const Icon(Icons.add),
@@ -49,7 +53,8 @@ class _PlansScreenState extends State<PlansScreen> {
             return EmptyState(
               icon: Icons.event_note,
               title: 'No plans yet',
-              message: 'Create a plan like "Push Day" or "Full Body" '
+              message:
+                  'Create a plan like "Push Day" or "Full Body" '
                   'and pick the exercises, sets and reps.',
               actionLabel: 'Create plan',
               onAction: _create,
@@ -79,18 +84,26 @@ class _PlansScreenState extends State<PlansScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(p.name,
-                                  style: theme.textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.bold)),
+                              child: Text(
+                                p.name,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
-                            Text('${p.exercises.length} exercises',
-                                style: theme.textTheme.bodySmall),
+                            Text(
+                              plural(p.exercises.length, 'exercise'),
+                              style: theme.textTheme.bodySmall,
+                            ),
                           ],
                         ),
                         if (p.description.isNotEmpty) ...[
                           const SizedBox(height: 4),
-                          Text(p.description,
-                              maxLines: 2, overflow: TextOverflow.ellipsis),
+                          Text(
+                            p.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ],
                         if (p.days.isNotEmpty) ...[
                           const SizedBox(height: 8),
@@ -98,10 +111,12 @@ class _PlansScreenState extends State<PlansScreen> {
                             spacing: 6,
                             runSpacing: 6,
                             children: p.days
-                                .map((d) => Chip(
-                                      label: Text(d),
-                                      visualDensity: VisualDensity.compact,
-                                    ))
+                                .map(
+                                  (d) => Chip(
+                                    label: Text(d),
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                )
                                 .toList(),
                           ),
                         ],

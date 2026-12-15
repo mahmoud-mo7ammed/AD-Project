@@ -82,7 +82,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final totalSets = shown.fold(0, (s, w) => s + w.totalSets);
     final totalReps = shown.fold(0, (s, w) => s + w.totalReps);
     final totalVolume = shown.fold(0.0, (s, w) => s + w.totalVolume);
-    final avgMinutes = shown.isEmpty ? 0 : (totalMinutes / shown.length).round();
+    final avgMinutes = shown.isEmpty
+        ? 0
+        : (totalMinutes / shown.length).round();
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -97,44 +99,50 @@ class _ProgressScreenState extends State<ProgressScreen> {
           onSelectionChanged: (s) => setState(() => _period = s.first),
         ),
         const SizedBox(height: 16),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 1.7,
+        StatGrid(
           children: [
             StatCard(
-                icon: Icons.check_circle_outline,
-                value: '${shown.length}',
-                label: 'Workouts'),
+              icon: Icons.check_circle_outline,
+              value: '${shown.length}',
+              label: 'Workouts',
+            ),
             StatCard(
-                icon: Icons.timer_outlined,
-                value: formatDuration(totalMinutes),
-                label: 'Total time (avg ${formatDuration(avgMinutes)})'),
+              icon: Icons.timer_outlined,
+              value: formatDuration(totalMinutes),
+              label: 'Total time (avg ${formatDuration(avgMinutes)})',
+            ),
             StatCard(
-                icon: Icons.repeat,
-                value: '$totalSets',
-                label: 'Sets ($totalReps reps)'),
+              icon: Icons.repeat,
+              value: '$totalSets',
+              label: 'Sets ($totalReps reps)',
+            ),
             StatCard(
-                icon: Icons.scale_outlined,
-                value: '${formatNumber(totalVolume)} kg',
-                label: 'Volume lifted'),
+              icon: Icons.scale_outlined,
+              value: '${formatNumber(totalVolume)} kg',
+              label: 'Volume lifted',
+            ),
           ],
         ),
         const SizedBox(height: 8),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.local_fire_department,
-                color: Colors.deepOrange, size: 32),
-            title: Text('${_streak(all)} day streak',
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+            leading: const Icon(
+              Icons.local_fire_department,
+              color: Colors.deepOrange,
+              size: 32,
+            ),
+            title: Text(
+              '${_streak(all)} day streak',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             subtitle: const Text('Consecutive days with a workout'),
           ),
         ),
         const SizedBox(height: 20),
-        Text('Minutes per day (last 7 days)', style: theme.textTheme.titleMedium),
+        Text(
+          'Minutes per day (last 7 days)',
+          style: theme.textTheme.titleMedium,
+        ),
         const SizedBox(height: 8),
         _WeekChart(workouts: all),
         const SizedBox(height: 20),
@@ -155,7 +163,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
         final name = e.exerciseName;
         timesDone[name] = (timesDone[name] ?? 0) + 1;
         for (final s in e.sets) {
-          if (s.weightKg > (bestWeight[name] ?? 0)) bestWeight[name] = s.weightKg;
+          if (s.weightKg > (bestWeight[name] ?? 0)) {
+            bestWeight[name] = s.weightKg;
+          }
           if (s.reps > (bestReps[name] ?? 0)) bestReps[name] = s.reps;
         }
       }
@@ -166,28 +176,32 @@ class _ProgressScreenState extends State<ProgressScreen> {
       return [const Text('No exercises logged yet.')];
     }
     return names
-        .map((name) => Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: const Icon(Icons.emoji_events_outlined),
-                title: Text(name),
-                subtitle: Text('Done in ${timesDone[name]} workout(s)'),
-                trailing: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      (bestWeight[name] ?? 0) > 0
-                          ? '${formatNumber(bestWeight[name]!)} kg'
-                          : 'Bodyweight',
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    Text('${bestReps[name] ?? 0} reps max',
-                        style: theme.textTheme.bodySmall),
-                  ],
-                ),
+        .map(
+          (name) => Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: const Icon(Icons.emoji_events_outlined),
+              title: Text(name),
+              subtitle: Text('Done in ${plural(timesDone[name]!, 'workout')}'),
+              trailing: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    (bestWeight[name] ?? 0) > 0
+                        ? '${formatNumber(bestWeight[name]!)} kg'
+                        : 'Bodyweight',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    '${bestReps[name] ?? 0} reps max',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
               ),
-            ))
+            ),
+          ),
+        )
         .toList();
   }
 }
@@ -204,9 +218,11 @@ class _WeekChart extends StatelessWidget {
     final today = dateOnly(DateTime.now());
     final days = List.generate(7, (i) => today.subtract(Duration(days: 6 - i)));
     final minutes = days
-        .map((d) => workouts
-            .where((w) => isSameDay(w.date, d))
-            .fold(0, (s, w) => s + w.durationMinutes))
+        .map(
+          (d) => workouts
+              .where((w) => isSameDay(w.date, d))
+              .fold(0, (s, w) => s + w.durationMinutes),
+        )
         .toList();
     final maxMinutes = minutes.fold(0, (m, v) => v > m ? v : m);
     const maxBarHeight = 120.0;
@@ -218,14 +234,17 @@ class _WeekChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: List.generate(7, (i) {
             final value = minutes[i];
-            final height =
-                maxMinutes == 0 ? 4.0 : (value / maxMinutes) * maxBarHeight + 4;
+            final height = maxMinutes == 0
+                ? 4.0
+                : (value / maxMinutes) * maxBarHeight + 4;
             return Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(value == 0 ? '' : '$value',
-                      style: theme.textTheme.labelSmall),
+                  Text(
+                    value == 0 ? '' : '$value',
+                    style: theme.textTheme.labelSmall,
+                  ),
                   const SizedBox(height: 4),
                   Container(
                     height: height,
@@ -238,8 +257,10 @@ class _WeekChart extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(DateFormat('E').format(days[i]),
-                      style: theme.textTheme.labelSmall),
+                  Text(
+                    DateFormat('E').format(days[i]),
+                    style: theme.textTheme.labelSmall,
+                  ),
                 ],
               ),
             );

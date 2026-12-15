@@ -28,12 +28,17 @@ class EmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 64, color: theme.colorScheme.primary),
             const SizedBox(height: 16),
-            Text(title,
-                style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
+            Text(
+              title,
+              style: theme.textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
-            Text(message,
-                style: theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center),
+            Text(
+              message,
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
               FilledButton.icon(
@@ -129,13 +134,88 @@ class StatCard extends StatelessWidget {
           children: [
             Icon(icon, color: theme.colorScheme.primary),
             const SizedBox(height: 10),
-            Text(value,
-                style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold)),
-            Text(label, style: theme.textTheme.bodySmall),
+            // Shrinks long values (for example "12500 kg") instead of
+            // overflowing the card.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                value,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Lays out stat cards two per row. Each row takes the height of its
+/// tallest card, so the cards never overflow whatever the font size.
+class StatGrid extends StatelessWidget {
+  const StatGrid({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i += 2) {
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: children[i]),
+              const SizedBox(width: 8),
+              Expanded(
+                child: i + 1 < children.length
+                    ? children[i + 1]
+                    : const SizedBox(),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (i + 2 < children.length) rows.add(const SizedBox(height: 8));
+    }
+    return Column(children: rows);
+  }
+}
+
+/// Wraps a form screen so the back button / gesture asks before throwing
+/// away unsaved changes. [hasChanges] is checked when the user goes back.
+/// Saving still closes the screen normally with Navigator.pop.
+class UnsavedChangesGuard extends StatelessWidget {
+  const UnsavedChangesGuard({
+    super.key,
+    required this.hasChanges,
+    required this.child,
+  });
+
+  final bool Function() hasChanges;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (!hasChanges() || await confirmDiscard(context)) {
+          if (context.mounted) Navigator.pop(context);
+        }
+      },
+      child: child,
     );
   }
 }
@@ -204,8 +284,10 @@ Future<bool> confirmDelete(
 void showMessage(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: error ? Theme.of(context).colorScheme.error : null,
-    ));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? Theme.of(context).colorScheme.error : null,
+      ),
+    );
 }

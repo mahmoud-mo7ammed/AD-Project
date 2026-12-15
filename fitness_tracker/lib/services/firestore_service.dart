@@ -39,8 +39,8 @@ class FirestoreService {
   }
 
   Stream<UserProfile?> watchProfile() => _userDoc.snapshots().map(
-        (doc) => doc.exists ? UserProfile.fromDoc(doc) : null,
-      );
+    (doc) => doc.exists ? UserProfile.fromDoc(doc) : null,
+  );
 
   Future<void> updateProfile(UserProfile profile) {
     // merge: true also recreates the document if it was missing.
@@ -77,7 +77,10 @@ class FirestoreService {
       Exercise(name: 'Squat', muscleGroup: 'Legs', equipment: 'Barbell'),
       Exercise(name: 'Lunges', muscleGroup: 'Legs', equipment: 'Dumbbells'),
       Exercise(
-          name: 'Shoulder Press', muscleGroup: 'Shoulders', equipment: 'Dumbbells'),
+        name: 'Shoulder Press',
+        muscleGroup: 'Shoulders',
+        equipment: 'Dumbbells',
+      ),
       Exercise(name: 'Bicep Curl', muscleGroup: 'Arms', equipment: 'Dumbbells'),
       Exercise(name: 'Plank', muscleGroup: 'Core', equipment: 'Bodyweight'),
       Exercise(name: 'Running', muscleGroup: 'Cardio', equipment: 'Treadmill'),
@@ -99,9 +102,10 @@ class FirestoreService {
       .snapshots()
       .map((snap) => snap.docs.map(WorkoutPlan.fromDoc).toList());
 
-  Stream<WorkoutPlan?> watchPlan(String id) => _plans.doc(id).snapshots().map(
-        (doc) => doc.exists ? WorkoutPlan.fromDoc(doc) : null,
-      );
+  Stream<WorkoutPlan?> watchPlan(String id) => _plans
+      .doc(id)
+      .snapshots()
+      .map((doc) => doc.exists ? WorkoutPlan.fromDoc(doc) : null);
 
   Future<void> addPlan(WorkoutPlan plan) {
     return _plans.add({
@@ -127,10 +131,10 @@ class FirestoreService {
       .snapshots()
       .map((snap) => snap.docs.map(WorkoutLog.fromDoc).toList());
 
-  Stream<WorkoutLog?> watchWorkout(String id) =>
-      _workouts.doc(id).snapshots().map(
-            (doc) => doc.exists ? WorkoutLog.fromDoc(doc) : null,
-          );
+  Stream<WorkoutLog?> watchWorkout(String id) => _workouts
+      .doc(id)
+      .snapshots()
+      .map((doc) => doc.exists ? WorkoutLog.fromDoc(doc) : null);
 
   Future<void> addWorkout(WorkoutLog log) {
     return _workouts.add({

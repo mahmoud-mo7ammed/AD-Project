@@ -33,7 +33,8 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
     final ok = await confirmDelete(
       context,
       title: 'Delete workout?',
-      message: '"${w.title}" on ${formatDate(w.date)} will be removed '
+      message:
+          '"${w.title}" on ${formatDate(w.date)} will be removed '
           'from your history.',
     );
     if (!ok) return false;
@@ -53,6 +54,9 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Workout History')),
       floatingActionButton: FloatingActionButton(
+        // No hero animation: several tabs each have a button, and a shared
+        // default tag makes Flutter throw when a new screen opens.
+        heroTag: null,
         tooltip: 'Log workout',
         onPressed: _logNew,
         child: const Icon(Icons.add),
@@ -95,17 +99,20 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                 ),
                 child: Card(
                   child: ListTile(
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    title: Text(w.title,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    title: Text(
+                      w.title,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         '${formatDate(w.date)}\n'
                         '${formatDuration(w.durationMinutes)} • '
-                        '${w.entries.length} exercises • ${w.totalSets} sets • '
-                        '${w.totalReps} reps',
+                        '${plural(w.entries.length, 'exercise')} • ${plural(w.totalSets, 'set')} • ${plural(w.totalReps, 'rep')}',
                       ),
                     ),
                     isThreeLine: true,
@@ -113,8 +120,10 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen> {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) =>
-                            WorkoutDetailsScreen(db: widget.db, workoutId: w.id),
+                        builder: (_) => WorkoutDetailsScreen(
+                          db: widget.db,
+                          workoutId: w.id,
+                        ),
                       ),
                     ),
                   ),

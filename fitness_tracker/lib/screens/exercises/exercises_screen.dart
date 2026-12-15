@@ -35,7 +35,8 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
     final ok = await confirmDelete(
       context,
       title: 'Delete exercise?',
-      message: '"${exercise.name}" will be removed from your exercise list. '
+      message:
+          '"${exercise.name}" will be removed from your exercise list. '
           'Plans and past workouts that use it keep their copy.',
     );
     if (!ok) return;
@@ -52,6 +53,9 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Exercises')),
       floatingActionButton: FloatingActionButton(
+        // No hero animation: several tabs each have a button, and a shared
+        // default tag makes Flutter throw when a new screen opens.
+        heroTag: null,
         tooltip: 'Add exercise',
         onPressed: _openForm,
         child: const Icon(Icons.add),
@@ -66,7 +70,8 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
                 prefixIcon: Icon(Icons.search),
                 isDense: true,
               ),
-              onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
+              onChanged: (v) =>
+                  setState(() => _search = v.trim().toLowerCase()),
             ),
           ),
           SizedBox(
@@ -83,14 +88,16 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
                     onSelected: (_) => setState(() => _group = null),
                   ),
                 ),
-                ...Exercise.muscleGroups.map((g) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: ChoiceChip(
-                        label: Text(g),
-                        selected: _group == g,
-                        onSelected: (_) => setState(() => _group = g),
-                      ),
-                    )),
+                ...Exercise.muscleGroups.map(
+                  (g) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ChoiceChip(
+                      label: Text(g),
+                      selected: _group == g,
+                      onSelected: (_) => setState(() => _group = g),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -113,7 +120,8 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
                   );
                 }
                 final shown = all.where((e) {
-                  final matchesGroup = _group == null || e.muscleGroup == _group;
+                  final matchesGroup =
+                      _group == null || e.muscleGroup == _group;
                   final matchesSearch =
                       _search.isEmpty || e.name.toLowerCase().contains(_search);
                   return matchesGroup && matchesSearch;
@@ -137,10 +145,12 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
                           child: Text(e.muscleGroup.characters.first),
                         ),
                         title: Text(e.name),
-                        subtitle: Text([
-                          e.muscleGroup,
-                          if (e.equipment.isNotEmpty) e.equipment,
-                        ].join(' • ')),
+                        subtitle: Text(
+                          [
+                            e.muscleGroup,
+                            if (e.equipment.isNotEmpty) e.equipment,
+                          ].join(' • '),
+                        ),
                         onTap: () => _openForm(e),
                         trailing: PopupMenuButton<String>(
                           onSelected: (value) {
@@ -149,7 +159,10 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
                           },
                           itemBuilder: (_) => const [
                             PopupMenuItem(value: 'edit', child: Text('Edit')),
-                            PopupMenuItem(value: 'delete', child: Text('Delete')),
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Text('Delete'),
+                            ),
                           ],
                         ),
                       ),

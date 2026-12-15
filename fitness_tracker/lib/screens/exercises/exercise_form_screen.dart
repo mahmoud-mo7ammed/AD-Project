@@ -19,16 +19,36 @@ class ExerciseFormScreen extends StatefulWidget {
 
 class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameController =
-      TextEditingController(text: widget.exercise?.name ?? '');
-  late final _equipmentController =
-      TextEditingController(text: widget.exercise?.equipment ?? '');
-  late final _notesController =
-      TextEditingController(text: widget.exercise?.notes ?? '');
+  late final _nameController = TextEditingController(
+    text: widget.exercise?.name ?? '',
+  );
+  late final _equipmentController = TextEditingController(
+    text: widget.exercise?.equipment ?? '',
+  );
+  late final _notesController = TextEditingController(
+    text: widget.exercise?.notes ?? '',
+  );
   late String _muscleGroup = widget.exercise?.muscleGroup ?? 'Chest';
   bool _saving = false;
 
   bool get _isEditing => widget.exercise != null;
+
+  /// Everything the user can change, as one string, to detect edits.
+  String _snapshot() => [
+    _nameController.text.trim(),
+    _muscleGroup,
+    _equipmentController.text.trim(),
+    _notesController.text.trim(),
+  ].join(';');
+
+  /// The form as it was when the screen opened.
+  late final String _initialSnapshot;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialSnapshot = _snapshot();
+  }
 
   @override
   void dispose() {
@@ -83,6 +103,13 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return UnsavedChangesGuard(
+      hasChanges: () => _snapshot() != _initialSnapshot,
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     // Keep an unknown stored group selectable instead of crashing the dropdown.
     final groups = {...Exercise.muscleGroups, _muscleGroup}.toList();
     return Scaffold(

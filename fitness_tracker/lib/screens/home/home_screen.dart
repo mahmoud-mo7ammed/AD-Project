@@ -44,6 +44,9 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        // No hero animation: several tabs each have a button, and a shared
+        // default tag makes Flutter throw when a new screen opens.
+        heroTag: null,
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => LogWorkoutScreen(db: db)),
@@ -72,12 +75,16 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildBody(
-      BuildContext context, List<WorkoutLog> workouts, List<WorkoutPlan> plans) {
+    BuildContext context,
+    List<WorkoutLog> workouts,
+    List<WorkoutPlan> plans,
+  ) {
     final theme = Theme.of(context);
     final now = DateTime.now();
     final weekStart = dateOnly(now).subtract(const Duration(days: 6));
-    final thisWeek =
-        workouts.where((w) => !w.date.isBefore(weekStart)).toList();
+    final thisWeek = workouts
+        .where((w) => !w.date.isBefore(weekStart))
+        .toList();
     final weekMinutes = thisWeek.fold(0, (s, w) => s + w.durationMinutes);
     final today = DateFormat('E').format(now); // e.g. "Mon"
     final todaysPlans = plans.where((p) => p.days.contains(today)).toList();
@@ -90,22 +97,28 @@ class HomeScreen extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: StatCard(
-                    icon: Icons.check_circle_outline,
-                    value: '${thisWeek.length}',
-                    label: 'Workouts')),
+              child: StatCard(
+                icon: Icons.check_circle_outline,
+                value: '${thisWeek.length}',
+                label: 'Workouts',
+              ),
+            ),
             const SizedBox(width: 8),
             Expanded(
-                child: StatCard(
-                    icon: Icons.timer_outlined,
-                    value: formatDuration(weekMinutes),
-                    label: 'Time')),
+              child: StatCard(
+                icon: Icons.timer_outlined,
+                value: formatDuration(weekMinutes),
+                label: 'Time',
+              ),
+            ),
             const SizedBox(width: 8),
             Expanded(
-                child: StatCard(
-                    icon: Icons.emoji_events_outlined,
-                    value: '${workouts.length}',
-                    label: 'All time')),
+              child: StatCard(
+                icon: Icons.emoji_events_outlined,
+                value: '${workouts.length}',
+                label: 'All time',
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 24),
@@ -123,27 +136,30 @@ class HomeScreen extends StatelessWidget {
             ),
           )
         else
-          ...todaysPlans.map((p) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.event_note),
-                  title: Text(p.name),
-                  subtitle: Text('${p.exercises.length} exercises'),
-                  trailing: FilledButton.tonal(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => LogWorkoutScreen(db: db, plan: p)),
-                    ),
-                    child: const Text('Start'),
-                  ),
-                  onTap: () => Navigator.push(
+          ...todaysPlans.map(
+            (p) => Card(
+              child: ListTile(
+                leading: const Icon(Icons.event_note),
+                title: Text(p.name),
+                subtitle: Text(plural(p.exercises.length, 'exercise')),
+                trailing: FilledButton.tonal(
+                  onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) =>
-                            PlanDetailsScreen(db: db, planId: p.id)),
+                      builder: (_) => LogWorkoutScreen(db: db, plan: p),
+                    ),
+                  ),
+                  child: const Text('Start'),
+                ),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PlanDetailsScreen(db: db, planId: p.id),
                   ),
                 ),
-              )),
+              ),
+            ),
+          ),
         const SizedBox(height: 24),
         _SectionHeader(
           title: 'Recent workouts',
@@ -159,30 +175,41 @@ class HomeScreen extends StatelessWidget {
             ),
           )
         else
-          ...workouts.take(3).map((w) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.check_circle,
-                      color: Colors.green),
-                  title: Text(w.title),
-                  subtitle: Text(
-                      '${formatDate(w.date)} • ${formatDuration(w.durationMinutes)}'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
+          ...workouts
+              .take(3)
+              .map(
+                (w) => Card(
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.check_circle,
+                      color: Colors.green,
+                    ),
+                    title: Text(w.title),
+                    subtitle: Text(
+                      '${formatDate(w.date)} • ${formatDuration(w.durationMinutes)}',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
                         builder: (_) =>
-                            WorkoutDetailsScreen(db: db, workoutId: w.id)),
+                            WorkoutDetailsScreen(db: db, workoutId: w.id),
+                      ),
+                    ),
                   ),
                 ),
-              )),
+              ),
       ],
     );
   }
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(
-      {required this.title, required this.action, required this.onAction});
+  const _SectionHeader({
+    required this.title,
+    required this.action,
+    required this.onAction,
+  });
 
   final String title;
   final String action;
@@ -193,7 +220,8 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ),
         TextButton(onPressed: onAction, child: Text(action)),
       ],
     );

@@ -30,11 +30,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         content: const Text('You will need to log in again to see your data.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Log out')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Log out'),
+          ),
         ],
       ),
     );
@@ -79,7 +81,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return const LoadingView();
           }
           // If the profile document is missing, build one from the Auth account.
-          final profile = snap.data ??
+          final profile =
+              snap.data ??
               UserProfile(
                 uid: widget.db.uid,
                 name: authUser?.displayName ?? '',
@@ -101,44 +104,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(profile.name.isEmpty ? 'No name' : profile.name,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge),
-              Text(profile.email,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium),
+              Text(
+                profile.name.isEmpty ? 'No name' : profile.name,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
+              Text(
+                profile.email,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
               if (profile.createdAt != null)
-                Text('Member since ${formatDate(profile.createdAt!)}',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall),
+                Text(
+                  'Member since ${formatDate(profile.createdAt!)}',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall,
+                ),
               const SizedBox(height: 20),
               Card(
                 child: Column(
                   children: [
                     _InfoTile(
-                        icon: Icons.cake_outlined,
-                        label: 'Age',
-                        value: profile.age?.toString()),
+                      icon: Icons.cake_outlined,
+                      label: 'Age',
+                      value: profile.age?.toString(),
+                    ),
                     _InfoTile(
-                        icon: Icons.monitor_weight_outlined,
-                        label: 'Weight',
-                        value: profile.weightKg == null
-                            ? null
-                            : '${formatNumber(profile.weightKg!)} kg'),
+                      icon: Icons.monitor_weight_outlined,
+                      label: 'Weight',
+                      value: profile.weightKg == null
+                          ? null
+                          : '${formatNumber(profile.weightKg!)} kg',
+                    ),
                     _InfoTile(
-                        icon: Icons.height,
-                        label: 'Height',
-                        value: profile.heightCm == null
-                            ? null
-                            : '${formatNumber(profile.heightCm!)} cm'),
+                      icon: Icons.height,
+                      label: 'Height',
+                      value: profile.heightCm == null
+                          ? null
+                          : '${formatNumber(profile.heightCm!)} cm',
+                    ),
                     _InfoTile(
-                        icon: Icons.favorite_border,
-                        label: 'BMI',
-                        value: bmi?.toStringAsFixed(1)),
+                      icon: Icons.favorite_border,
+                      label: 'BMI',
+                      value: bmi?.toStringAsFixed(1),
+                    ),
                     _InfoTile(
-                        icon: Icons.flag_outlined,
-                        label: 'Goal',
-                        value: profile.goal.isEmpty ? null : profile.goal),
+                      icon: Icons.flag_outlined,
+                      label: 'Goal',
+                      value: profile.goal.isEmpty ? null : profile.goal,
+                    ),
                   ],
                 ),
               ),
@@ -157,7 +171,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                    foregroundColor: theme.colorScheme.error),
+                  foregroundColor: theme.colorScheme.error,
+                ),
                 onPressed: _logout,
                 icon: const Icon(Icons.logout),
                 label: const Text('Log out'),
@@ -182,8 +197,10 @@ class _InfoTile extends StatelessWidget {
     return ListTile(
       leading: Icon(icon),
       title: Text(label),
-      trailing: Text(value ?? 'Not set',
-          style: Theme.of(context).textTheme.titleSmall),
+      trailing: Text(
+        value ?? 'Not set',
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
     );
   }
 }
@@ -202,18 +219,39 @@ class _EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<_EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.profile.name);
-  late final _age =
-      TextEditingController(text: widget.profile.age?.toString() ?? '');
+  late final _age = TextEditingController(
+    text: widget.profile.age?.toString() ?? '',
+  );
   late final _weight = TextEditingController(
-      text: widget.profile.weightKg == null
-          ? ''
-          : formatNumber(widget.profile.weightKg!));
+    text: widget.profile.weightKg == null
+        ? ''
+        : formatNumber(widget.profile.weightKg!),
+  );
   late final _height = TextEditingController(
-      text: widget.profile.heightCm == null
-          ? ''
-          : formatNumber(widget.profile.heightCm!));
+    text: widget.profile.heightCm == null
+        ? ''
+        : formatNumber(widget.profile.heightCm!),
+  );
   late final _goal = TextEditingController(text: widget.profile.goal);
   bool _saving = false;
+
+  /// Everything the user can change, as one string, to detect edits.
+  String _snapshot() => [
+    _name,
+    _age,
+    _weight,
+    _height,
+    _goal,
+  ].map((c) => c.text.trim()).join(';');
+
+  /// The form as it was when the screen opened.
+  late final String _initialSnapshot;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialSnapshot = _snapshot();
+  }
 
   @override
   void dispose() {
@@ -250,6 +288,13 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return UnsavedChangesGuard(
+      hasChanges: () => _snapshot() != _initialSnapshot,
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Edit profile')),
       body: SafeArea(
@@ -272,26 +317,41 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
                 decoration: const InputDecoration(labelText: 'Age'),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
-                  return Validators.positiveInt(v, field: 'Age', min: 10, max: 100);
+                  return Validators.positiveInt(
+                    v,
+                    field: 'Age',
+                    min: 10,
+                    max: 100,
+                  );
                 },
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _weight,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(labelText: 'Weight (kg)'),
-                validator: (v) => Validators.optionalNumber(v,
-                    field: 'Weight', min: 20, max: 300),
+                validator: (v) => Validators.optionalNumber(
+                  v,
+                  field: 'Weight',
+                  min: 20,
+                  max: 300,
+                ),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _height,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(labelText: 'Height (cm)'),
-                validator: (v) => Validators.optionalNumber(v,
-                    field: 'Height', min: 100, max: 250),
+                validator: (v) => Validators.optionalNumber(
+                  v,
+                  field: 'Height',
+                  min: 100,
+                  max: 250,
+                ),
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -305,7 +365,10 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
               ),
               const SizedBox(height: 24),
               LoadingButton(
-                  label: 'Save changes', loading: _saving, onPressed: _save),
+                label: 'Save changes',
+                loading: _saving,
+                onPressed: _save,
+              ),
             ],
           ),
         ),

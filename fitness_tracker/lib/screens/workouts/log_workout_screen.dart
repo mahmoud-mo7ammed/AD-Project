@@ -17,7 +17,12 @@ import '../../widgets/exercise_picker.dart';
 /// - From a plan: pass [plan]; its exercises and target sets/reps are pre-filled.
 /// - Edit a logged workout: pass [existing].
 class LogWorkoutScreen extends StatefulWidget {
-  const LogWorkoutScreen({super.key, required this.db, this.plan, this.existing});
+  const LogWorkoutScreen({
+    super.key,
+    required this.db,
+    this.plan,
+    this.existing,
+  });
 
   final FirestoreService db;
   final WorkoutPlan? plan;
@@ -30,8 +35,8 @@ class LogWorkoutScreen extends StatefulWidget {
 /// Text controllers for one set row.
 class _SetRow {
   _SetRow({String reps = '', String weight = ''})
-      : reps = TextEditingController(text: reps),
-        weight = TextEditingController(text: weight);
+    : reps = TextEditingController(text: reps),
+      weight = TextEditingController(text: weight);
 
   final TextEditingController reps;
   final TextEditingController weight;
@@ -72,34 +77,43 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
     final existing = widget.existing;
     final plan = widget.plan;
     _titleController = TextEditingController(
-        text: existing?.title ?? plan?.name ?? 'Workout');
+      text: existing?.title ?? plan?.name ?? 'Workout',
+    );
     _durationController = TextEditingController(
-        text: existing != null ? '${existing.durationMinutes}' : '');
+      text: existing != null ? '${existing.durationMinutes}' : '',
+    );
     _notesController = TextEditingController(text: existing?.notes ?? '');
     _date = existing?.date ?? DateTime.now();
 
     if (existing != null) {
       for (final entry in existing.entries) {
         final block = _ExerciseBlock(
-            exerciseId: entry.exerciseId, exerciseName: entry.exerciseName);
+          exerciseId: entry.exerciseId,
+          exerciseName: entry.exerciseName,
+        );
         for (final s in entry.sets) {
-          block.sets.add(_SetRow(
-            reps: '${s.reps}',
-            weight: s.weightKg == 0 ? '' : formatNumber(s.weightKg),
-          ));
+          block.sets.add(
+            _SetRow(
+              reps: '${s.reps}',
+              weight: s.weightKg == 0 ? '' : formatNumber(s.weightKg),
+            ),
+          );
         }
         _blocks.add(block);
       }
     } else if (plan != null) {
       for (final pe in plan.exercises) {
         final block = _ExerciseBlock(
-            exerciseId: pe.exerciseId, exerciseName: pe.exerciseName);
+          exerciseId: pe.exerciseId,
+          exerciseName: pe.exerciseName,
+        );
         for (var i = 0; i < pe.targetSets; i++) {
           block.sets.add(_SetRow(reps: '${pe.targetReps}'));
         }
         _blocks.add(block);
       }
     }
+    _initialSnapshot = _snapshot();
   }
 
   @override
@@ -139,21 +153,25 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
     return '$m:$s';
   }
 
-  /// True when nothing has been entered yet, so leaving loses nothing.
-  bool get _isPristine =>
-      !_isEditing &&
-      _blocks.isEmpty &&
-      _durationController.text.trim().isEmpty &&
-      _notesController.text.trim().isEmpty;
+  /// Everything the user can change, as one string, to detect edits.
+  String _snapshot() => [
+    _titleController.text.trim(),
+    _date.toIso8601String(),
+    _durationController.text.trim(),
+    _notesController.text.trim(),
+    for (final b in _blocks) ...[
+      b.exerciseId,
+      for (final s in b.sets) '${s.reps.text.trim()}x${s.weight.text.trim()}',
+      '|',
+    ],
+  ].join(';');
 
-  /// Called when the user presses back. Asks first if data would be lost.
-  Future<void> _onBack(bool didPop, Object? result) async {
-    if (didPop) return; // Already closed (for example after saving).
-    if (_isPristine || await confirmDiscard(context)) {
-      _timer?.cancel();
-      if (mounted) Navigator.pop(context);
-    }
-  }
+  /// The form as it was when the screen opened.
+  late final String _initialSnapshot;
+
+  /// True when something was changed since the screen opened (or the
+  /// timer was used), so leaving would lose data.
+  bool _hasChanges() => _elapsedSeconds > 0 || _snapshot() != _initialSnapshot;
 
   Future<void> _pickDate() async {
     dismissKeyboard();
@@ -164,8 +182,15 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      setState(() => _date = DateTime(
-          picked.year, picked.month, picked.day, _date.hour, _date.minute));
+      setState(
+        () => _date = DateTime(
+          picked.year,
+          picked.month,
+          picked.day,
+          _date.hour,
+          _date.minute,
+        ),
+      );
     }
   }
 
@@ -174,8 +199,9 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
     if (picked == null) return;
     setState(() {
       _blocks.add(
-          _ExerciseBlock(exerciseId: picked.id, exerciseName: picked.name)
-            ..sets.add(_SetRow()));
+        _ExerciseBlock(exerciseId: picked.id, exerciseName: picked.name)
+          ..sets.add(_SetRow()),
+      );
     });
   }
 
@@ -198,10 +224,9 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
     setState(() {
       // Copy the previous set's values to save typing.
       final last = block.sets.isNotEmpty ? block.sets.last : null;
-      block.sets.add(_SetRow(
-        reps: last?.reps.text ?? '',
-        weight: last?.weight.text ?? '',
-      ));
+      block.sets.add(
+        _SetRow(reps: last?.reps.text ?? '', weight: last?.weight.text ?? ''),
+      );
     });
   }
 
@@ -215,20 +240,27 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
     if (!_formKey.currentState!.validate()) return;
     final entries = _blocks
         .where((b) => b.sets.isNotEmpty)
-        .map((b) => LoggedExercise(
-              exerciseId: b.exerciseId,
-              exerciseName: b.exerciseName,
-              sets: b.sets
-                  .map((s) => SetEntry(
-                        reps: int.parse(s.reps.text.trim()),
-                        weightKg: double.tryParse(s.weight.text.trim()) ?? 0,
-                      ))
-                  .toList(),
-            ))
+        .map(
+          (b) => LoggedExercise(
+            exerciseId: b.exerciseId,
+            exerciseName: b.exerciseName,
+            sets: b.sets
+                .map(
+                  (s) => SetEntry(
+                    reps: int.parse(s.reps.text.trim()),
+                    weightKg: double.tryParse(s.weight.text.trim()) ?? 0,
+                  ),
+                )
+                .toList(),
+          ),
+        )
         .toList();
     if (entries.isEmpty) {
-      showMessage(context, 'Add at least one exercise with one set',
-          error: true);
+      showMessage(
+        context,
+        'Add at least one exercise with one set',
+        error: true,
+      );
       return;
     }
     _timer?.cancel();
@@ -261,11 +293,9 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // PopScope stops the back button / gesture from closing the screen
-    // directly, so _onBack can ask before throwing away the entered data.
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: _onBack,
+    // Asks before the back button / gesture throws away entered data.
+    return UnsavedChangesGuard(
+      hasChanges: _hasChanges,
       child: _buildScaffold(theme),
     );
   }
@@ -309,8 +339,11 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Duration (minutes) *',
                       ),
-                      validator: (v) => Validators.positiveInt(v,
-                          field: 'Duration', max: 600),
+                      validator: (v) => Validators.positiveInt(
+                        v,
+                        field: 'Duration',
+                        max: 600,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -319,9 +352,11 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
                     child: FilledButton.tonalIcon(
                       onPressed: _toggleTimer,
                       icon: Icon(_timer == null ? Icons.timer : Icons.stop),
-                      label: Text(_timer == null && _elapsedSeconds == 0
-                          ? 'Timer'
-                          : _elapsedText),
+                      label: Text(
+                        _timer == null && _elapsedSeconds == 0
+                            ? 'Timer'
+                            : _elapsedText,
+                      ),
                     ),
                   ),
                 ],
@@ -330,7 +365,10 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: Text('Exercises', style: theme.textTheme.titleMedium),
+                    child: Text(
+                      'Exercises',
+                      style: theme.textTheme.titleMedium,
+                    ),
                   ),
                   TextButton.icon(
                     onPressed: _addExercise,
@@ -348,8 +386,8 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
                   ),
                 ),
               ..._blocks.asMap().entries.map(
-                    (entry) => _buildBlock(entry.key, entry.value, theme),
-                  ),
+                (entry) => _buildBlock(entry.key, entry.value, theme),
+              ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _notesController,
@@ -386,9 +424,12 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(block.exerciseName,
-                        style: theme.textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold)),
+                    child: Text(
+                      block.exerciseName,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                   IconButton(
                     tooltip: 'Remove exercise',
@@ -418,9 +459,14 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
                           controller: row.reps,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                              labelText: 'Reps', isDense: true),
-                          validator: (v) =>
-                              Validators.positiveInt(v, field: 'Reps', max: 500),
+                            labelText: 'Reps',
+                            isDense: true,
+                          ),
+                          validator: (v) => Validators.positiveInt(
+                            v,
+                            field: 'Reps',
+                            max: 500,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -428,9 +474,12 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
                         child: TextFormField(
                           controller: row.weight,
                           keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true),
+                            decimal: true,
+                          ),
                           decoration: const InputDecoration(
-                              labelText: 'Kg', isDense: true),
+                            labelText: 'Kg',
+                            isDense: true,
+                          ),
                           validator: (v) =>
                               Validators.optionalNumber(v, field: 'Weight'),
                         ),

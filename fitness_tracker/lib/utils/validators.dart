@@ -30,8 +30,12 @@ class Validators {
   }
 
   /// A required whole number between [min] and [max].
-  static String? positiveInt(String? value,
-      {String field = 'Value', int min = 1, int max = 1000}) {
+  static String? positiveInt(
+    String? value, {
+    String field = 'Value',
+    int min = 1,
+    int max = 1000,
+  }) {
     final error = requiredField(value, field);
     if (error != null) return error;
     final n = int.tryParse(value!.trim());
@@ -41,8 +45,12 @@ class Validators {
   }
 
   /// An optional number; empty is allowed, otherwise it must be in range.
-  static String? optionalNumber(String? value,
-      {String field = 'Value', double min = 0, double max = 1000}) {
+  static String? optionalNumber(
+    String? value, {
+    String field = 'Value',
+    double min = 0,
+    double max = 1000,
+  }) {
     if (value == null || value.trim().isEmpty) return null;
     final n = double.tryParse(value.trim());
     if (n == null) return '$field must be a number';

@@ -17,8 +17,9 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _emailController =
-      TextEditingController(text: widget.initialEmail);
+  late final TextEditingController _emailController = TextEditingController(
+    text: widget.initialEmail,
+  );
   bool _loading = false;
   bool _sent = false;
 
@@ -55,13 +56,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(_sent ? Icons.mark_email_read_outlined : Icons.lock_reset,
-                    size: 64, color: theme.colorScheme.primary),
+                Icon(
+                  _sent ? Icons.mark_email_read_outlined : Icons.lock_reset,
+                  size: 64,
+                  color: theme.colorScheme.primary,
+                ),
                 const SizedBox(height: 16),
                 Text(
                   _sent
                       ? 'If an account exists for ${_emailController.text.trim()}, '
-                          'a reset link has been sent. Check your inbox and spam folder.'
+                            'a reset link has been sent. Check your inbox and spam folder.'
                       : 'Enter your email and we will send you a link to reset your password.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge,

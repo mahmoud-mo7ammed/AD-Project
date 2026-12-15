@@ -60,17 +60,25 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.fitness_center,
-                        size: 72, color: theme.colorScheme.primary),
+                    Icon(
+                      Icons.fitness_center,
+                      size: 72,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(height: 12),
-                    Text('Fitness Tracker',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineMedium
-                            ?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(
+                      'Fitness Tracker',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('Log in to continue your training',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium),
+                    Text(
+                      'Log in to continue your training',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                     const SizedBox(height: 32),
                     TextFormField(
                       controller: _emailController,
@@ -92,9 +100,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         labelText: 'Password',
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
-                          icon: Icon(_obscure
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined),
+                          icon: Icon(
+                            _obscure
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
                           onPressed: () => setState(() => _obscure = !_obscure),
                         ),
                       ),
@@ -109,7 +119,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => ForgotPasswordScreen(
-                                  initialEmail: _emailController.text),
+                                initialEmail: _emailController.text,
+                              ),
                             ),
                           );
                         },
@@ -133,7 +144,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (_) => const RegisterScreen()),
+                                builder: (_) => const RegisterScreen(),
+                              ),
                             );
                           },
                           child: const Text('Register'),

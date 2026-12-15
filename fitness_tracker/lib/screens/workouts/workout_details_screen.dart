@@ -9,8 +9,11 @@ import 'log_workout_screen.dart';
 
 /// Full details of one logged workout, with Edit and Delete.
 class WorkoutDetailsScreen extends StatelessWidget {
-  const WorkoutDetailsScreen(
-      {super.key, required this.db, required this.workoutId});
+  const WorkoutDetailsScreen({
+    super.key,
+    required this.db,
+    required this.workoutId,
+  });
 
   final FirestoreService db;
   final String workoutId;
@@ -68,7 +71,8 @@ class WorkoutDetailsScreen extends StatelessWidget {
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (_) => LogWorkoutScreen(db: db, existing: w)),
+                    builder: (_) => LogWorkoutScreen(db: db, existing: w),
+                  ),
                 ),
               ),
               IconButton(
@@ -83,79 +87,90 @@ class WorkoutDetailsScreen extends StatelessWidget {
             children: [
               Text(formatDate(w.date), style: theme.textTheme.titleMedium),
               const SizedBox(height: 12),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 1.7,
+              StatGrid(
                 children: [
                   StatCard(
-                      icon: Icons.timer_outlined,
-                      value: formatDuration(w.durationMinutes),
-                      label: 'Duration'),
+                    icon: Icons.timer_outlined,
+                    value: formatDuration(w.durationMinutes),
+                    label: 'Duration',
+                  ),
                   StatCard(
-                      icon: Icons.repeat,
-                      value: '${w.totalSets}',
-                      label: 'Sets'),
+                    icon: Icons.repeat,
+                    value: '${w.totalSets}',
+                    label: 'Sets',
+                  ),
                   StatCard(
-                      icon: Icons.numbers,
-                      value: '${w.totalReps}',
-                      label: 'Reps'),
+                    icon: Icons.numbers,
+                    value: '${w.totalReps}',
+                    label: 'Reps',
+                  ),
                   StatCard(
-                      icon: Icons.scale_outlined,
-                      value: '${formatNumber(w.totalVolume)} kg',
-                      label: 'Volume (reps × kg)'),
+                    icon: Icons.scale_outlined,
+                    value: '${formatNumber(w.totalVolume)} kg',
+                    label: 'Volume (reps × kg)',
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
-              ...w.entries.map((e) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(e.exerciseName,
-                                style: theme.textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.bold)),
-                            const SizedBox(height: 8),
-                            Table(
-                              columnWidths: const {
-                                0: FlexColumnWidth(1),
-                                1: FlexColumnWidth(1),
-                                2: FlexColumnWidth(1),
-                              },
-                              children: [
-                                TableRow(
-                                  children: ['Set', 'Reps', 'Weight']
-                                      .map((h) => Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 4),
-                                            child: Text(h,
-                                                style: theme
-                                                    .textTheme.labelLarge),
-                                          ))
-                                      .toList(),
-                                ),
-                                ...e.sets.asMap().entries.map((s) => TableRow(
-                                      children: [
-                                        Text('${s.key + 1}'),
-                                        Text('${s.value.reps}'),
-                                        Text(s.value.weightKg == 0
-                                            ? '—'
-                                            : '${formatNumber(s.value.weightKg)} kg'),
-                                      ],
-                                    )),
-                              ],
+              ...w.entries.map(
+                (e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.exerciseName,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 8),
+                          Table(
+                            columnWidths: const {
+                              0: FlexColumnWidth(1),
+                              1: FlexColumnWidth(1),
+                              2: FlexColumnWidth(1),
+                            },
+                            children: [
+                              TableRow(
+                                children: ['Set', 'Reps', 'Weight']
+                                    .map(
+                                      (h) => Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 4,
+                                        ),
+                                        child: Text(
+                                          h,
+                                          style: theme.textTheme.labelLarge,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                              ),
+                              ...e.sets.asMap().entries.map(
+                                (s) => TableRow(
+                                  children: [
+                                    Text('${s.key + 1}'),
+                                    Text('${s.value.reps}'),
+                                    Text(
+                                      s.value.weightKg == 0
+                                          ? '—'
+                                          : '${formatNumber(s.value.weightKg)} kg',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                  )),
+                  ),
+                ),
+              ),
               if (w.notes.isNotEmpty) ...[
                 Text('Notes', style: theme.textTheme.titleSmall),
                 const SizedBox(height: 4),

@@ -24,3 +24,6 @@ bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// 1 -> "1 exercise", 3 -> "3 exercises".
+String plural(int count, String word) => '$count $word${count == 1 ? '' : 's'}';

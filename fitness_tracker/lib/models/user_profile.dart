@@ -38,12 +38,12 @@ class UserProfile {
 
   /// Fields the user is allowed to edit from the profile screen.
   Map<String, dynamic> toEditableMap() => {
-        'name': name,
-        'age': age,
-        'weightKg': weightKg,
-        'heightCm': heightCm,
-        'goal': goal,
-      };
+    'name': name,
+    'age': age,
+    'weightKg': weightKg,
+    'heightCm': heightCm,
+    'goal': goal,
+  };
 
   /// Body Mass Index, or null when weight or height is missing.
   double? get bmi {

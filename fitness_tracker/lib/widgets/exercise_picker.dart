@@ -38,8 +38,10 @@ Future<Exercise?> pickExercise(BuildContext context, FirestoreService db) {
               if (i == 0) {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text('Choose an exercise',
-                      style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    'Choose an exercise',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 );
               }
               final e = exercises[i - 1];

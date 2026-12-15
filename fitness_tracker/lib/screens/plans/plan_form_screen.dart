@@ -20,15 +20,35 @@ class PlanFormScreen extends StatefulWidget {
 
 class _PlanFormScreenState extends State<PlanFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameController =
-      TextEditingController(text: widget.plan?.name ?? '');
-  late final _descriptionController =
-      TextEditingController(text: widget.plan?.description ?? '');
+  late final _nameController = TextEditingController(
+    text: widget.plan?.name ?? '',
+  );
+  late final _descriptionController = TextEditingController(
+    text: widget.plan?.description ?? '',
+  );
   late final Set<String> _days = {...?widget.plan?.days};
   late final List<PlanExercise> _exercises = [...?widget.plan?.exercises];
   bool _saving = false;
 
   bool get _isEditing => widget.plan != null;
+
+  /// Everything the user can change, as one string, to detect edits.
+  String _snapshot() => [
+    _nameController.text.trim(),
+    _descriptionController.text.trim(),
+    ...WorkoutPlan.weekDays.where(_days.contains),
+    for (final e in _exercises)
+      '${e.exerciseId}:${e.targetSets}x${e.targetReps}',
+  ].join(';');
+
+  /// The form as it was when the screen opened.
+  late final String _initialSnapshot;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialSnapshot = _snapshot();
+  }
 
   @override
   void dispose() {
@@ -41,12 +61,14 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
     final picked = await pickExercise(context, widget.db);
     if (picked == null) return;
     setState(() {
-      _exercises.add(PlanExercise(
-        exerciseId: picked.id,
-        exerciseName: picked.name,
-        targetSets: 3,
-        targetReps: 10,
-      ));
+      _exercises.add(
+        PlanExercise(
+          exerciseId: picked.id,
+          exerciseName: picked.name,
+          targetSets: 3,
+          targetReps: 10,
+        ),
+      );
     });
   }
 
@@ -90,8 +112,9 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () {
               if (!dialogKey.currentState!.validate()) return;
@@ -116,7 +139,11 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_exercises.isEmpty) {
-      showMessage(context, 'Add at least one exercise to the plan', error: true);
+      showMessage(
+        context,
+        'Add at least one exercise to the plan',
+        error: true,
+      );
       return;
     }
     setState(() => _saving = true);
@@ -148,6 +175,13 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    return UnsavedChangesGuard(
+      hasChanges: () => _snapshot() != _initialSnapshot,
+      child: _buildScaffold(theme),
+    );
+  }
+
+  Widget _buildScaffold(ThemeData theme) {
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit plan' : 'New plan')),
       body: SafeArea(
@@ -182,20 +216,24 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
                 spacing: 6,
                 runSpacing: 6,
                 children: WorkoutPlan.weekDays
-                    .map((d) => FilterChip(
-                          label: Text(d),
-                          selected: _days.contains(d),
-                          onSelected: (on) => setState(
-                              () => on ? _days.add(d) : _days.remove(d)),
-                        ))
+                    .map(
+                      (d) => FilterChip(
+                        label: Text(d),
+                        selected: _days.contains(d),
+                        onSelected: (on) =>
+                            setState(() => on ? _days.add(d) : _days.remove(d)),
+                      ),
+                    )
                     .toList(),
               ),
               const SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(
-                    child: Text('Exercises (${_exercises.length})',
-                        style: theme.textTheme.titleSmall),
+                    child: Text(
+                      'Exercises (${_exercises.length})',
+                      style: theme.textTheme.titleSmall,
+                    ),
                   ),
                   TextButton.icon(
                     onPressed: _addExercise,
@@ -209,7 +247,9 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
                   child: ListTile(
                     leading: Icon(Icons.info_outline),
                     title: Text('No exercises added'),
-                    subtitle: Text('Tap "Add" to choose from your exercise list.'),
+                    subtitle: Text(
+                      'Tap "Add" to choose from your exercise list.',
+                    ),
                   ),
                 )
               else
@@ -223,7 +263,8 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
                         leading: CircleAvatar(child: Text('${i + 1}')),
                         title: Text(e.exerciseName),
                         subtitle: Text(
-                            '${e.targetSets} sets × ${e.targetReps} reps  (tap to edit)'),
+                          '${e.targetSets} sets × ${e.targetReps} reps  (tap to edit)',
+                        ),
                         onTap: () => _editTargets(i),
                         trailing: IconButton(
                           tooltip: 'Remove',

@@ -7,7 +7,9 @@ class FitnessApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.fromSeed(seedColor: const Color(0xFFE8590C));
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFFE8590C),
+    );
     return MaterialApp(
       title: 'Fitness Tracker',
       debugShowCheckedModeBanner: false,

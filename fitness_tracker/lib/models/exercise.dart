@@ -43,9 +43,9 @@ class Exercise {
   }
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'muscleGroup': muscleGroup,
-        'equipment': equipment,
-        'notes': notes,
-      };
+    'name': name,
+    'muscleGroup': muscleGroup,
+    'equipment': equipment,
+    'notes': notes,
+  };
 }
