@@ -1,6 +1,6 @@
 # AI chat history (Claude Code)
 
-Transcript of the conversation between the team and Claude (Anthropic), used through Claude Code in VS Code, from the first request to the final tests (Dec 2026). It contains the team's messages (mostly in Egyptian Arabic) and Claude's text replies. The commands Claude ran and their raw output are left out because of their length; the full session file can be provided on request. The test account password was removed.
+This file records the team's use of Claude (Anthropic) through Claude Code. The team designed and wrote the Fitness Tracker project. Claude was used as a testing and troubleshooting assistant: we discussed issues, checked behavior, and worked through fixes together. Claude did not author the project or write it on the team's behalf. The transcript below preserves the interaction for reference; the commands Claude ran and their raw output are omitted for length. The test account password was removed.
 
 ---
 
